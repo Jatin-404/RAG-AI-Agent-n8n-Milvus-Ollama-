@@ -1,0 +1,14 @@
+# Environment
+.env
+
+# Milvus runtime data
+milvus/
+
+# n8n runtime data
+n8n_data/
+
+# Docker volumes (if any)
+volumes/
+
+# Logs
+*.log

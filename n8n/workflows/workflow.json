@@ -1,0 +1,530 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        240,
+        0
+      ],
+      "id": "c7d94abd-3c1c-4c1e-82b5-eff706b81cd5",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "sFuxOprRMTHVDBHn",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1KnxSlOtdson4tvoKTjkvl768ktF8LCpJ",
+          "mode": "list",
+          "cachedResultName": "chat bot rag data ",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1KnxSlOtdson4tvoKTjkvl768ktF8LCpJ"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        32,
+        0
+      ],
+      "id": "70745ceb-e18f-4a88-80ee-b18f51eb7f8e",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "sFuxOprRMTHVDBHn",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "milvusCollection": {
+          "__rl": true,
+          "value": "KNOWLEDGEBASE",
+          "mode": "list",
+          "cachedResultName": "KNOWLEDGEBASE"
+        },
+        "options": {
+          "clearCollection": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreMilvus",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f982865f-89ff-4493-a971-e99a72d85399",
+      "name": "Milvus Vector Store",
+      "credentials": {
+        "milvusApi": {
+          "id": "6NpBWCKo0SzhBqhw",
+          "name": "Milvus account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        288,
+        224
+      ],
+      "id": "e28d21fb-fb7b-4d64-b70c-c022b61e2902",
+      "name": "Embeddings Ollama",
+      "credentials": {
+        "ollamaApi": {
+          "id": "o591iJlB7ApNYQCU",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        176
+      ],
+      "id": "265d59d1-96b2-404f-bd8a-f05dd7fdf1da",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 800,
+        "chunkOverlap": 150,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        624,
+        368
+      ],
+      "id": "e013cf65-1607-4d96-b7b6-99cdaa260251",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        1264,
+        128
+      ],
+      "id": "2b623b82-fd1c-4e9c-b56f-f6fa8cb0e2c1",
+      "name": "When chat message received",
+      "webhookId": "6bbd80ae-f737-4ce0-b2d5-f645dcb0fd79"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful assistant with access to a KNOWLEDGE BASE tool\nWhen users ask about policies or company information, use the KNOWLEDGEBASE tool to retrieve relevant information before answering.\n\nAlways base your answers on the retrieved documents."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1552,
+        128
+      ],
+      "id": "1ca16d23-cd8a-41db-b70b-be19b33e4117",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        496
+      ],
+      "id": "73eab48d-8c43-484f-97d7-16c31b17c585",
+      "name": "Embeddings Ollama1",
+      "credentials": {
+        "ollamaApi": {
+          "id": "o591iJlB7ApNYQCU",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "ministral-3:8b",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1328,
+        352
+      ],
+      "id": "256b3792-4cd1-447b-a66a-6bb0a084afd3",
+      "name": "cloud",
+      "credentials": {
+        "ollamaApi": {
+          "id": "H04SAjNvr4xcynpp",
+          "name": "Ollama account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1632,
+        464
+      ],
+      "id": "e431c611-1e0a-42a3-97d7-5d85f0ed3bd6",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search the employee knowledge base for information about company policies, employee handbooks, benefits, leave policies, workplace guidelines, and HR procedures. Use this tool whenever the user asks questions about company policies or workplace topics.",
+        "milvusCollection": {
+          "__rl": true,
+          "value": "KNOWLEDGEBASE",
+          "mode": "list",
+          "cachedResultName": "KNOWLEDGEBASE"
+        },
+        "topK": 3
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreMilvus",
+      "typeVersion": 1.3,
+      "position": [
+        1760,
+        320
+      ],
+      "id": "91feda82-fa32-41d2-8ac0-c013fc464513",
+      "name": "KNOWLEDGE BASE",
+      "credentials": {
+        "milvusApi": {
+          "id": "6NpBWCKo0SzhBqhw",
+          "name": "Milvus account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:3b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1488,
+        400
+      ],
+      "id": "c35cdc71-f2b0-4059-8c58-b6235514e658",
+      "name": "local",
+      "credentials": {
+        "ollamaApi": {
+          "id": "o591iJlB7ApNYQCU",
+          "name": "Ollama account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Google Drive Trigger": [
+      {
+        "json": {
+          "parents": [
+            "1KnxSlOtdson4tvoKTjkvl768ktF8LCpJ"
+          ],
+          "lastModifyingUser": {
+            "displayName": "Jatin Sharma",
+            "kind": "drive#user",
+            "me": true,
+            "permissionId": "10193689584337838046",
+            "emailAddress": "hanifbd1205@gmail.com",
+            "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocK5krriJLP5HjxZ04-Q0XvxWevSleZUhPvjrkeflsRQCNuwSQ4G=s64"
+          },
+          "owners": [
+            {
+              "displayName": "Jatin Sharma",
+              "kind": "drive#user",
+              "me": true,
+              "permissionId": "10193689584337838046",
+              "emailAddress": "hanifbd1205@gmail.com",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocK5krriJLP5HjxZ04-Q0XvxWevSleZUhPvjrkeflsRQCNuwSQ4G=s64"
+            }
+          ],
+          "permissions": [
+            {
+              "kind": "drive#permission",
+              "id": "10193689584337838046",
+              "type": "user",
+              "emailAddress": "hanifbd1205@gmail.com",
+              "role": "owner",
+              "displayName": "Jatin Sharma",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocK5krriJLP5HjxZ04-Q0XvxWevSleZUhPvjrkeflsRQCNuwSQ4G=s64",
+              "deleted": false,
+              "pendingOwner": false
+            }
+          ],
+          "spaces": [
+            "drive"
+          ],
+          "capabilities": {
+            "canAcceptOwnership": false,
+            "canAddChildren": false,
+            "canAddMyDriveParent": false,
+            "canChangeCopyRequiresWriterPermission": true,
+            "canChangeItemDownloadRestriction": true,
+            "canChangeSecurityUpdateEnabled": false,
+            "canChangeViewersCanCopyContent": true,
+            "canComment": true,
+            "canCopy": true,
+            "canDelete": true,
+            "canDisableInheritedPermissions": false,
+            "canDownload": true,
+            "canEdit": true,
+            "canEnableInheritedPermissions": true,
+            "canListChildren": false,
+            "canModifyContent": true,
+            "canModifyContentRestriction": true,
+            "canModifyEditorContentRestriction": true,
+            "canModifyOwnerContentRestriction": true,
+            "canModifyLabels": false,
+            "canMoveChildrenWithinDrive": false,
+            "canMoveItemIntoTeamDrive": true,
+            "canMoveItemOutOfDrive": true,
+            "canMoveItemWithinDrive": true,
+            "canReadLabels": false,
+            "canReadRevisions": true,
+            "canRemoveChildren": false,
+            "canRemoveContentRestriction": false,
+            "canRemoveMyDriveParent": true,
+            "canRename": true,
+            "canShare": true,
+            "canTrash": true,
+            "canUntrash": true
+          },
+          "permissionIds": [
+            "10193689584337838046"
+          ],
+          "linkShareMetadata": {
+            "securityUpdateEligible": false,
+            "securityUpdateEnabled": true
+          },
+          "downloadRestrictions": {
+            "itemDownloadRestriction": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            },
+            "effectiveDownloadRestrictionWithContext": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            }
+          },
+          "kind": "drive#file",
+          "id": "1QVBgwT4OHSUBG2A57XWr-v0uu6kuiNIU",
+          "name": "policy dummy data.pdf",
+          "mimeType": "application/pdf",
+          "starred": false,
+          "trashed": false,
+          "explicitlyTrashed": false,
+          "version": "3",
+          "webContentLink": "https://drive.google.com/uc?id=1QVBgwT4OHSUBG2A57XWr-v0uu6kuiNIU&export=download",
+          "webViewLink": "https://drive.google.com/file/d/1QVBgwT4OHSUBG2A57XWr-v0uu6kuiNIU/view?usp=drivesdk",
+          "iconLink": "https://drive-thirdparty.googleusercontent.com/16/type/application/pdf",
+          "hasThumbnail": true,
+          "thumbnailLink": "https://lh3.googleusercontent.com/drive-storage/AJQWtBPkzpgIJIFAXwLxLdMR_pxxP72EJxcQLGWp8iwWAKn55h86RrbTS-dpb7GlQrj69HyDCdToQ_hiECVfuL7gQ6gjvjnewXzrNZjL9R3OLYosrxJC0A=s220",
+          "thumbnailVersion": "1",
+          "viewedByMe": true,
+          "viewedByMeTime": "2026-02-03T04:33:11.174Z",
+          "createdTime": "2026-02-03T04:33:11.174Z",
+          "modifiedTime": "2026-02-03T04:21:50.000Z",
+          "modifiedByMeTime": "2026-02-03T04:21:50.000Z",
+          "modifiedByMe": true,
+          "shared": false,
+          "ownedByMe": true,
+          "viewersCanCopyContent": true,
+          "copyRequiresWriterPermission": false,
+          "writersCanShare": true,
+          "originalFilename": "policy dummy data.pdf",
+          "fullFileExtension": "pdf",
+          "fileExtension": "pdf",
+          "md5Checksum": "2d1d2eb8c549cc31f4025c2ec5f5a231",
+          "sha1Checksum": "669d42b457978b73b96b56305efab434e0fe3f5f",
+          "sha256Checksum": "adea0d144489067a661b306cf1f3d16301a22caf5d0574451ab8b952e640791a",
+          "size": "1089067",
+          "quotaBytesUsed": "1089067",
+          "headRevisionId": "0B2c9EyO1M9RnZzRNQVZraldOV0swSGhid3lNK3gvN1dzdHpRPQ",
+          "isAppAuthorized": false,
+          "inheritedPermissionsDisabled": false
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Milvus Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Milvus Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Milvus Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "KNOWLEDGE BASE",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cloud": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        []
+      ]
+    },
+    "KNOWLEDGE BASE": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "local": {
+      "ai_languageModel": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "6a7a28ac-1557-4c94-ac95-42c02280c4e3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c0b1aad1556e94e1ce012c6fc482797760c81ec7abff1030e4d64e9652bed7ad"
+  },
+  "id": "D5Q1R8IjVO66Bv3_miZgR",
+  "tags": []
+}

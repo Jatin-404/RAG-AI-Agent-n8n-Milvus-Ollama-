@@ -1,0 +1,68 @@
+services:
+  n8n:
+    image: n8nio/n8n
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    volumes:
+      - ./data:/files
+      - n8n_data:/home/node/.n8n
+    environment:
+      - N8N_SECURE_COOKIE=false
+    depends_on:
+      milvus:
+        condition: service_healthy
+    networks:
+      - rag-net
+
+  milvus:
+    image: milvusdb/milvus:v2.4.0
+    container_name: milvus
+    restart: unless-stopped
+    command: ["milvus", "run", "standalone"]
+    ports:
+      - "19530:19530"
+      - "9091:9091"
+    volumes:
+      - ./milvus/db:/var/lib/milvus
+      - ./milvus/minio:/minio_data
+    environment:
+      ETCD_USE_EMBED: "true"
+      MINIO_USE_EMBED: "true"
+      COMMON_STORAGETYPE: "local"
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    networks:
+      - rag-net
+
+
+
+  attu:
+    image: zilliz/attu:latest
+    container_name: attu
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      MILVUS_URL: milvus:19530
+    depends_on:
+      milvus:
+        condition: service_healthy
+    networks:
+      - rag-net
+
+networks:
+  rag-net:
+
+volumes:
+  n8n_data:
+  ollama_data:
